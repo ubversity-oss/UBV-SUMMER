@@ -44,7 +44,7 @@
             <button type="button" id="btn-gen-pass" onclick="generateRandomPassword()" class="hidden text-xs text-indigo-600 hover:underline font-medium">🎲 צור סיסמה רנדומלית</button>
           </div>
           <input type="text" id="auth-password" required class="w-full border border-slate-300 rounded-lg px-3 py-2" dir="ltr">
-          <p id="random-pass-hint" class="hidden text-xs text-emerald-700 mt-1">שמרו את הסיסמה במקום בטוח (ניתן לאפס במייל).</p>
+          <p id="random-pass-hint" class="hidden text-xs text-emerald-700 mt-1">שמרו את הסיסמה שנוצרה במקום בטוח (ניתן תמיד לאפס במייל).</p>
         </div>
         <button type="submit" id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg">התחברות</button>
       </form>
@@ -180,7 +180,7 @@
       ]},
       { id: "sec_edu", type: "header", label: "מסגרת חינוכית ובית ספר" },
       { id: "edu_framework", type: "select", label: "מסגרת חינוכית", required: true, options: ["מרכז מחוננים / מצוינות", "תוכנית אמירים", "מסגרת מעודדת מצוינות מוכרת", "אורח/ת בהזמנת חבר/ה", "אחר"] },
-      { id: "edu_framework_other", type: "text", label: "פירוט 'אחר' או 'מסגרת מעודדת מצוינות מוכרת' (לפנייה להנהלה)" },
+      { id: "gifted_center_name", type: "text", label: "שם מרכז המחוננים של הקייטנה" },
       { id: "guest_inviter", type: "text", label: "אורחים: שם מלא של הילד/ה שהזמינו אתכם" },
       { id: "center_class", type: "select", label: "כיתת לימוד במרכז", required: true, options: ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ז'", "ח'", "ט'"] },
       { id: "regular_school", type: "text", label: "שם בית הספר הרגיל", required: true },
@@ -207,10 +207,6 @@
       { id: "pickup_days", type: "text", label: "אם סימנת ימים מסוימים – באילו ימים?" },
       { id: "placement_requests", type: "textarea", label: "בקשות שיבוץ: שם מלא, כיתה, מסלול ומרכז לימודי של ילדים רשומים" },
       { id: "sec_health", type: "header", label: "הצהרת בריאות ותקנון (חובה)" },
-      { id: "health_declaration", type: "radio", label: "הצהרת בריאות (חוסר לאחר 24 שעות יגרור תזכורת וביטול אוטומטי)", required: true, options: [
-        "מילאתי בעבר הצהרת בריאות במערכת ואין שינוי במצב הבריאותי",
-        "אני מתחייב/ת למלא הצהרת בריאות מקיפה תוך 24 שעות מסיום ההרשמה."
-      ]},
       { id: "c1", type: "checkbox", label: "תנאים נוספים להצהרת בריאות: כולל ADHD, חרדה/חשש, התפרצויות, ויסות חושי/רגשי, תקשורת/ספקטרום, קשיים חברתיים, תרופות, רגישויות/אלרגיות.", required: true },
       { id: "c2", type: "checkbox", label: "תנאי לכיסוי ביטוחי: הצהרה מקיפה (בריאותי, נוירולוגי, חברתי ורגשי) היא תנאי לכיסוי ביטוחי והשתתפות.", required: true },
       { id: "c3", type: "checkbox", label: "התחייבות שלא לשלוח ילד חולה לפעילות.", required: true },
