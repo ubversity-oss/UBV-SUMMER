@@ -91,18 +91,22 @@
       </div>
     </section>
 
-    <section id="success-section" class="hidden-section max-w-xl mx-auto bg-white rounded-2xl shadow-lg p-8 text-center">
+    <!-- מסך סיום הרשמה ובחירת עיר / מוקד לתשלום -->
+    <section id="success-section" class="hidden-section max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-8 text-center border border-emerald-100">
       <div class="flex items-center justify-center gap-3 mb-4">
         <img src="ubv-logo.png" alt="UBV" onerror="this.style.display='none'" class="h-10 object-contain">
         <img src="camp-logo.jpeg" alt="קייטנות ארגז המוחות" onerror="this.style.display='none'" class="h-12 w-12 rounded-full object-contain">
       </div>
       <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">✓</div>
-      <h2 class="text-2xl font-bold mb-2">הפרטים נקלטו בהצלחה!</h2>
-      <p class="text-slate-600 mb-6">פרטי ההרשמה נשמרו במערכת.</p>
-      <div id="payment-cta-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6">
-        <a id="payment-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-block bg-amber-500 text-slate-950 font-bold px-6 py-3 rounded-xl">מעבר לתשלום 💳</a>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">פרטי הרישום נקלטו בהצלחה!</h2>
+      <p class="text-slate-600 mb-6">כעת בחרו את העיר / מוקד הקייטנה הרלוונטי כדי לעבור להסדרת התשלום:</p>
+
+      <div id="payment-locations-wrapper" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-6 mb-6">
+        <h3 class="text-lg font-bold text-indigo-950 mb-4">בחירת מוקד קייטנה לתשלום 💳</h3>
+        <div id="payment-locations-grid" class="grid sm:grid-cols-2 gap-3"></div>
       </div>
-      <button type="button" onclick="resetForAnotherChild()" class="text-indigo-600 hover:underline text-sm">+ רישום ילד/ה נוסף/ת</button>
+
+      <button type="button" onclick="resetForAnotherChild()" class="text-indigo-600 hover:underline font-medium text-sm">+ רישום ילד/ה נוסף/ת</button>
     </section>
 
     <section id="admin-section" class="hidden-section space-y-6">
@@ -110,7 +114,7 @@
         <h1 class="text-2xl font-bold text-indigo-950">ממשק ניהול קייטנה</h1>
         <div class="flex gap-2">
           <button type="button" onclick="switchAdminTab('registrations')" id="tab-btn-reg" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm">נרשמים (<span id="reg-count">0</span>)</button>
-          <button type="button" onclick="switchAdminTab('builder')" id="tab-btn-builder" class="bg-slate-200 text-slate-800 px-4 py-2 rounded-lg text-sm">עריכת שאלות והגדרות</button>
+          <button type="button" onclick="switchAdminTab('builder')" id="tab-btn-builder" class="bg-slate-200 text-slate-800 px-4 py-2 rounded-lg text-sm">עריכת שאלות ומוקדי תשלום</button>
         </div>
       </div>
 
@@ -139,14 +143,32 @@
 
       <div id="admin-tab-builder" class="hidden space-y-6">
         <div class="bg-white rounded-2xl shadow p-6 space-y-4">
-          <h2 class="text-lg font-bold border-b pb-2">הגדרות קייטנה ותשלום</h2>
-          <div class="grid sm:grid-cols-2 gap-4">
-            <input type="text" id="cfg-title" placeholder="כותרת הטופס" class="border rounded-lg px-3 py-2 text-sm">
-            <input type="url" id="cfg-payment-url" placeholder="קישור תשלום (אופציונלי)" dir="ltr" class="border rounded-lg px-3 py-2 text-sm">
-          </div>
+          <h2 class="text-lg font-bold border-b pb-2">הגדרות כותרת הטופס</h2>
+          <input type="text" id="cfg-title" placeholder="כותרת הטופס" class="w-full border rounded-lg px-3 py-2 text-sm">
           <textarea id="cfg-desc" rows="2" placeholder="תיאור בראש הטופס" class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
-          <button type="button" onclick="saveGeneralSettings()" class="bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm">שמור הגדרות</button>
+          <button type="button" onclick="saveGeneralSettings()" class="bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm">שמור כותרת ותיאור</button>
         </div>
+
+        <!-- ניהול מוקדי קייטנות וקישורי תשלום לפי עיר -->
+        <div class="bg-white rounded-2xl shadow p-6 space-y-4">
+          <div class="flex justify-between items-center border-b pb-2">
+            <div>
+              <h2 class="text-lg font-bold text-indigo-950">מוקדי קייטנות וקישורי תשלום (לפי עיר / מרכז)</h2>
+              <p class="text-xs text-slate-500">ההורה יראה רק את שמות המוקדים לאחר הרישום, ויעבור לתשלום רק לאחר לחיצה על העיר שבחר.</p>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl border">
+            <input type="text" id="new-loc-name" placeholder="שם העיר והמוקד (למשל: תל אביב - עמית)" class="sm:col-span-5 border rounded-lg px-3 py-2 text-sm bg-white">
+            <input type="url" id="new-loc-url" placeholder="קישור סליקה של מוקד זה (https://...)" dir="ltr" class="sm:col-span-5 border rounded-lg px-3 py-2 text-sm bg-white">
+            <button type="button" onclick="addPaymentLocation()" class="sm:col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-medium">+ הוסף מוקד</button>
+          </div>
+
+          <div id="payment-locations-admin-list" class="space-y-2"></div>
+
+          <button type="button" onclick="saveGeneralSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg text-sm font-medium">שמור רשימת מוקדים לתשלום</button>
+        </div>
+
         <div class="bg-white rounded-2xl shadow p-6 space-y-4">
           <div class="flex justify-between items-center border-b pb-2">
             <h2 class="text-lg font-bold">שדות בטופס</h2>
@@ -194,7 +216,14 @@
 
   <script>
     window.authMode = "login";
-    window.generalSettings = { title: "טופס הרשמה לפעילות UBV", desc: "אנא מלאו את כל שדות החובה המסומנים בכוכבית (*)", paymentUrl: "" };
+    window.generalSettings = {
+      title: "טופס הרשמה לפעילות UBV",
+      desc: "אנא מלאו את כל שדות החובה המסומנים בכוכבית (*)",
+      paymentLocations: [
+        { name: "תל אביב - עמית", url: "" },
+        { name: "רחובות - פלא", url: "" }
+      ]
+    };
     window.allRegistrations = [];
     window.currentFields = [
       { id: "sec_child", type: "header", label: "פרטי החוקר/ת (הילד/ה)" },
@@ -320,6 +349,20 @@
       });
     };
 
+    function renderPaymentLocationsForParent() {
+      const wrapper = document.getElementById("payment-locations-wrapper");
+      const grid = document.getElementById("payment-locations-grid");
+      const locs = (window.generalSettings.paymentLocations || []).filter(function(l) { return l.name && l.url; });
+      if (!locs.length) {
+        wrapper.classList.add("hidden");
+        return;
+      }
+      grid.innerHTML = locs.map(function(loc) {
+        return '<a href="' + loc.url + '" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-white hover:bg-indigo-600 text-indigo-950 hover:text-white border-2 border-indigo-200 hover:border-indigo-600 font-bold px-5 py-4 rounded-xl shadow-sm transition"><span>📍 ' + loc.name + '</span><span class="text-sm opacity-80">לתשלום ←</span></a>';
+      }).join("");
+      wrapper.classList.remove("hidden");
+    }
+
     window.submitRegistration = async function(e) {
       e.preventDefault();
       if (!window.fb) return alert("חיבור הענן נטען.");
@@ -334,10 +377,7 @@
       await window.fb.saveReg(answers);
       document.getElementById("form-section").classList.add("hidden-section");
       document.getElementById("success-section").classList.remove("hidden-section");
-      if (window.generalSettings.paymentUrl) {
-        document.getElementById("payment-link-btn").href = window.generalSettings.paymentUrl;
-        document.getElementById("payment-cta-box").classList.remove("hidden");
-      }
+      renderPaymentLocationsForParent();
     };
 
     window.resetForAnotherChild = function() {
@@ -356,15 +396,43 @@
       if (open) {
         if (window.fb) window.fb.loadAdmin();
         renderBuilder();
+        renderPaymentLocationsAdmin();
         document.getElementById("cfg-title").value = window.generalSettings.title;
         document.getElementById("cfg-desc").value = window.generalSettings.desc;
-        document.getElementById("cfg-payment-url").value = window.generalSettings.paymentUrl || "";
       }
     };
 
     window.switchAdminTab = function(tab) {
       document.getElementById("admin-tab-registrations").classList.toggle("hidden", tab !== "registrations");
       document.getElementById("admin-tab-builder").classList.toggle("hidden", tab !== "builder");
+    };
+
+    function renderPaymentLocationsAdmin() {
+      const list = document.getElementById("payment-locations-admin-list");
+      const locs = window.generalSettings.paymentLocations || [];
+      if (!locs.length) {
+        list.innerHTML = '<p class="text-xs text-slate-400">אין מוקדים מוגדרים עדיין.</p>';
+        return;
+      }
+      list.innerHTML = locs.map(function(loc, idx) {
+        return '<div class="flex flex-wrap items-center justify-between gap-2 p-3 border rounded-xl bg-slate-50 text-sm"><div class="font-semibold text-indigo-950">📍 ' + loc.name + '</div><div class="text-xs text-slate-500 truncate max-w-xs" dir="ltr">' + (loc.url || "חסר קישור") + '</div><button type="button" onclick="removePaymentLocation(' + idx + ')" class="px-2.5 py-1 bg-red-100 text-red-700 rounded text-xs font-medium">הסר</button></div>';
+      }).join("");
+    }
+
+    window.addPaymentLocation = function() {
+      const name = document.getElementById("new-loc-name").value.trim();
+      const url = document.getElementById("new-loc-url").value.trim();
+      if (!name || !url) return alert("יש להזין גם שם מוקד/עיר וגם קישור לתשלום.");
+      if (!Array.isArray(window.generalSettings.paymentLocations)) window.generalSettings.paymentLocations = [];
+      window.generalSettings.paymentLocations.push({ name: name, url: url });
+      document.getElementById("new-loc-name").value = "";
+      document.getElementById("new-loc-url").value = "";
+      renderPaymentLocationsAdmin();
+    };
+
+    window.removePaymentLocation = function(idx) {
+      window.generalSettings.paymentLocations.splice(idx, 1);
+      renderPaymentLocationsAdmin();
     };
 
     window.renderAdminTable = function() {
@@ -423,11 +491,12 @@
     window.saveFieldsSchema = async function() { if (window.fb) { await window.fb.saveSchema(window.currentFields); window.renderForm(); alert("נשמר!"); } };
     window.resetToDefaultSchema = function() { location.reload(); };
     window.saveGeneralSettings = async function() {
-      window.generalSettings = { title: document.getElementById("cfg-title").value.trim() || window.generalSettings.title, desc: document.getElementById("cfg-desc").value.trim(), paymentUrl: document.getElementById("cfg-payment-url").value.trim() };
+      window.generalSettings.title = document.getElementById("cfg-title").value.trim() || window.generalSettings.title;
+      window.generalSettings.desc = document.getElementById("cfg-desc").value.trim();
       if (window.fb) await window.fb.saveGeneral(window.generalSettings);
       document.getElementById("camp-title-display").innerText = window.generalSettings.title;
       document.getElementById("camp-desc-display").innerText = window.generalSettings.desc;
-      alert("נשמר!");
+      alert("הגדרות ומוקדי התשלום נשמרו בהצלחה!");
     };
     window.renderForm();
   </script>
