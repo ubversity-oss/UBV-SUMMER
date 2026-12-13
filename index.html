@@ -14,9 +14,9 @@
 <body class="text-slate-800">
 
   <nav class="bg-indigo-900 text-white shadow-md">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
       <div class="flex items-center gap-3">
-        <span class="text-2xl font-bold tracking-wide">UBV</span>
+        <img src="ubv-logo.png" alt="UBV Make yourself" onerror="this.style.display='none'" class="h-10 bg-white rounded-lg p-1 object-contain">
         <span class="text-indigo-200 text-sm hidden sm:inline">| מערכת רישום לפעילויות וקייטנות</span>
       </div>
       <div class="flex items-center gap-3 text-sm">
@@ -29,6 +29,10 @@
 
   <main class="max-w-4xl mx-auto px-4 py-8">
     <section id="auth-section" class="max-w-md mx-auto bg-white rounded-2xl shadow-lg p-8 border border-slate-100">
+      <div class="flex items-center justify-center gap-4 mb-5 pb-4 border-b border-slate-100">
+        <img src="ubv-logo.png" alt="UBV" onerror="this.style.display='none'" class="h-12 object-contain">
+        <img src="camp-logo.jpg" alt="קייטנות ארגז המוחות" onerror="this.style.display='none'" class="h-14 w-14 rounded-full object-contain">
+      </div>
       <h1 id="auth-title" class="text-2xl font-bold text-center text-indigo-950 mb-2">התחברות למערכת הרישום</h1>
       <p id="auth-subtitle" class="text-center text-slate-500 text-sm mb-6">היכנסו עם המייל והסיסמה שלכם או צרו חשבון חדש</p>
       <div id="auth-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
@@ -44,7 +48,7 @@
             <button type="button" id="btn-gen-pass" onclick="generateRandomPassword()" class="hidden text-xs text-indigo-600 hover:underline font-medium">🎲 צור סיסמה רנדומלית</button>
           </div>
           <input type="text" id="auth-password" required class="w-full border border-slate-300 rounded-lg px-3 py-2" dir="ltr">
-          <p id="random-pass-hint" class="hidden text-xs text-emerald-700 mt-1">שמרו את הסיסמה שנוצרה במקום בטוח (ניתן תמיד לאפס במייל).</p>
+          <p id="random-pass-hint" class="hidden text-xs text-emerald-700 mt-1">שמרו את הסיסמה שנוצרה במקום בטוח (ניתן לאפס במייל).</p>
         </div>
         <button type="submit" id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg">התחברות</button>
       </form>
@@ -57,8 +61,17 @@
 
     <section id="form-section" class="hidden-section space-y-6">
       <div class="bg-white rounded-2xl shadow-lg p-6 sm:p-10 border border-slate-100">
-        <h1 id="camp-title-display" class="text-2xl sm:text-3xl font-bold text-indigo-950 mb-1">טופס הרשמה לפעילות</h1>
-        <p id="camp-desc-display" class="text-slate-600 text-sm border-b pb-4 mb-6">אנא מלאו את כל שדות החובה המסומנים בכוכבית (*)</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5 mb-6">
+          <div>
+            <h1 id="camp-title-display" class="text-2xl sm:text-3xl font-bold text-indigo-950 mb-1">טופס הרשמה לפעילות</h1>
+            <p id="camp-desc-display" class="text-slate-600 text-sm">אנא מלאו את כל שדות החובה המסומנים בכוכבית (*)</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <img src="camp-logo.jpg" alt="קייטנות ארגז המוחות" onerror="this.style.display='none'" class="h-20 w-20 rounded-full object-contain border border-slate-100 shadow-sm">
+            <img src="ubv-logo.png" alt="UBV Make yourself" onerror="this.style.display='none'" class="h-14 object-contain">
+          </div>
+        </div>
+
         <form id="registration-form" onsubmit="submitRegistration(event)" class="space-y-6">
           <div id="dynamic-fields-container" class="space-y-6"></div>
           <button type="submit" id="submit-reg-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-lg font-bold py-3.5 rounded-xl">שליחת טופס הרשמה</button>
@@ -67,6 +80,10 @@
     </section>
 
     <section id="success-section" class="hidden-section max-w-xl mx-auto bg-white rounded-2xl shadow-lg p-8 text-center">
+      <div class="flex items-center justify-center gap-3 mb-4">
+        <img src="ubv-logo.png" alt="UBV" onerror="this.style.display='none'" class="h-10 object-contain">
+        <img src="camp-logo.jpg" alt="קייטנות ארגז המוחות" onerror="this.style.display='none'" class="h-12 w-12 rounded-full object-contain">
+      </div>
       <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">✓</div>
       <h2 class="text-2xl font-bold mb-2">הפרטים נקלטו בהצלחה!</h2>
       <p class="text-slate-600 mb-6">פרטי ההרשמה נשמרו במערכת.</p>
