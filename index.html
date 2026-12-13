@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>הרשמה לפעילות | UBV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Rubik', sans-serif; background-color: #f3f6fb; }
+    .hidden-section { display: none; }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <nav class="bg-indigo-900 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl font-bold tracking-wide">UBV</span>
+        <span class="text-indigo-200 text-sm hidden sm:inline">| מערכת רישום לפעילויות וקייטנות</span>
+      </div>
+      <div id="nav-user-area" class="flex items-center gap-3 text-sm">
+        <span id="user-email-display" class="text-indigo-200"></span>
+        <button type="button" id="btn-admin-toggle" onclick="toggleAdminView()" class="hidden bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-3 py-1.5 rounded-lg transition">ממשק ניהול</button>
+        <button type="button" id="btn-logout" onclick="handleLogout()" class="hidden bg-indigo-700 hover:bg-indigo-600 px-3 py-1.5 rounded-lg transition">התנתק</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto px-4 py-8">
+
+    <section id="auth-section" class="max-w-md mx-auto bg-white rounded-2xl shadow-lg p-8 border border-slate-100">
+      <h1 id="auth-title" class="text-2xl font-bold text-center text-indigo-950 mb-2">התחברות למערכת הרישום</h1>
+      <p id="auth-subtitle" class="text-center text-slate-500 text-sm mb-6">היכנסו עם המייל והסיסמה שלכם או צרו חשבון חדש</p>
+
+      <div id="auth-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">כתובת אימייל *</label>
+          <input type="email" id="auth-email" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="name@example.com" dir="ltr">
+        </div>
+
+        <div id="password-field-wrapper">
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-sm font-medium">סיסמה *</label>
+            <button type="button" id="btn-gen-pass" onclick="generateRandomPassword()" class="hidden text-xs text-indigo-600 hover:underline font-medium">🎲 צור סיסמה רנדומלית</button>
+          </div>
+          <div class="relative">
+            <input type="text" id="auth-password" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" dir="ltr">
+          </div>
+          <p id="random-pass-hint" class="hidden text-xs text-emerald-700 mt-1">שמרו את הסיסמה שנוצרה במקום בטוח (ניתן תמיד לאפס במייל).</p>
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg transition shadow">התחברות</button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col gap-2 text-center text-sm">
+        <button type="button" id="toggle-auth-mode" onclick="switchAuthMode('register')" class="text-indigo-600 hover:underline font-medium">אין לכם חשבון עדיין? להרשמה מהירה לחצו כאן</button>
+        <button type="button" onclick="handleResetPassword()" class="text-slate-500 hover:text-slate-700 text-xs">שכחתי סיסמה / איפוס סיסמה למייל</button>
+      </div>
+    </section>
+
+    <section id="form-section" class="hidden-section space-y-6">
+      <div class="bg-white rounded-2xl shadow-lg p-6 sm:p-10 border border-slate-100">
+        <div class="border-b border-slate-200 pb-4 mb-6">
+          <h1 id="camp-title-display" class="text-2xl sm:text-3xl font-bold text-indigo-950">טופס הרשמה לפעילות</h1>
+          <p id="camp-desc-display" class="text-slate-600 mt-1 text-sm">אנא מלאו את כל שדות החובה המסומנים בכוכבית (*)</p>
+        </div>
+
+        <form id="registration-form" onsubmit="submitRegistration(event)" class="space-y-6">
+          <div id="dynamic-fields-container" class="space-y-6"></div>
+
+          <div class="pt-4 border-t border-slate-200">
+            <button type="submit" id="submit-reg-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-lg font-bold py-3.5 rounded-xl shadow-md transition">
+              שליחת טופס הרשמה
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="success-section" class="hidden-section max-w-xl mx-auto bg-white rounded-2xl shadow-lg p-8 text-center border border-emerald-100">
+      <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">✓</div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-2">הפרטים נקלטו בהצלחה!</h2>
+      <p class="text-slate-600 mb-6">פרטי ההרשמה נשמרו במערכת. אישור ופרטים נוספים יישלחו אליכם לקראת תחילת הפעילות.</p>
+
+      <div id="payment-cta-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6">
+        <p class="font-semibold text-amber-900 mb-3">להשלמת הרישום והסדרת התשלום:</p>
+        <a id="payment-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-block bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-6 py-3 rounded-xl shadow transition">
+          מעבר לדף התשלום המאובטח 💳
+        </a>
+      </div>
+
+      <button type="button" onclick="resetForAnotherChild()" class="text-indigo-600 hover:underline font-medium text-sm">+ רישום ילד/ה נוסף/ת</button>
+    </section>
+
+    <section id="admin-section" class="hidden-section space-y-6">
+      <div class="bg-white rounded-2xl shadow p-6 flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-indigo-950">ממשק ניהול קייטנה</h1>
+          <p class="text-sm text-slate-500">ניהול נרשמים, עריכת שדות הטופס והגדרת קישור תשלום</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="switchAdminTab('registrations')" id="tab-btn-reg" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium">נרשמים (<span id="reg-count">0</span>)</button>
+          <button type="button" onclick="switchAdminTab('builder')" id="tab-btn-builder" class="bg-slate-200 text-slate-800 px-4 py-2 rounded-lg text-sm font-medium">עריכת שאלות והגדרות</button>
+        </div>
+      </div>
+
+      <div id="admin-tab-registrations" class="bg-white rounded-2xl shadow p-6">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <input type="text" id="admin-search" onkeyup="renderAdminTable()" placeholder="חיפוש לפי שם ילד, ת״ז, הורה או עיר..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full sm:w-72">
+          <button type="button" onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium">📥 ייצוא לאקסל (CSV)</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                <th class="p-3">תאריך</th>
+                <th class="p-3">שם הילד/ה</th>
+                <th class="p-3">ת"ז</th>
+                <th class="p-3">דרגת ותק</th>
+                <th class="p-3">מסגרת וכיתה</th>
+                <th class="p-3">הורה 1 וטלפון</th>
+                <th class="p-3">פעולות</th>
+              </tr>
+            </thead>
+            <tbody id="admin-reg-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-tab-builder" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl shadow p-6 space-y-4">
+          <h2 class="text-lg font-bold text-indigo-950 border-b pb-2">הגדרות קייטנה ותשלום</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">כותרת הטופס</label>
+              <input type="text" id="cfg-title" class="w-full border rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">קישור לתשלום (Invoice4U / uPay - השאר ריק להסתרה)</label>
+              <input type="url" id="cfg-payment-url" placeholder="https://..." dir="ltr" class="w-full border rounded-lg px-3 py-2 text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">תיאור / הנחיות בראש הטופס</label>
+            <textarea id="cfg-desc" rows="2" class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+          </div>
+          <button type="button" onclick="saveGeneralSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg text-sm font-medium">שמור הגדרות כלליות</button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow p-6 space-y-4">
+          <div class="flex justify-between items-center border-b pb-2">
+            <h2 class="text-lg font-bold text-indigo-950">שדות ושאלות בטופס</h2>
+            <button type="button" onclick="openAddFieldModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium">+ הוסף שאלה / משתנה</button>
+          </div>
+          <div id="builder-fields-list" class="space-y-2"></div>
+          <div class="pt-4 flex gap-3">
+            <button type="button" onclick="saveFieldsSchema()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-semibold text-sm">שמור שינויים בטופס</button>
+            <button type="button" onclick="resetToDefaultSchema()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm">אפס לברירת מחדל</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="field-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <h3 id="modal-field-title" class="text-lg font-bold">הוספת שאלה חדשה</h3>
+      <input type="hidden" id="edit-field-index">
+      <div>
+        <label class="block text-sm font-medium mb-1">נוסח השאלה / תווית *</label>
+        <input type="text" id="field-label" class="w-full border rounded-lg px-3 py-2 text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-medium mb-1">סוג שדה</label>
+          <select id="field-type" onchange="toggleOptionsInput()" class="w-full border rounded-lg px-3 py-2 text-sm">
+            <option value="text">טקסט קצר</option>
+            <option value="textarea">טקסט ארוך</option>
+            <option value="email">אימייל</option>
+            <option value="tel">טלפון</option>
+            <option value="select">רשימה נפתחת (Select)</option>
+            <option value="radio">בחירה יחידה (Radio)</option>
+            <option value="checkbox_group">בחירה מרובה (Checkboxes)</option>
+            <option value="checkbox">תיבת אישור בודדת (Checkbox)</option>
+            <option value="header">כותרת מקטע (ללא קלט)</option>
+          </select>
+        </div>
+        <div class="flex items-center pt-6">
+          <label class="flex items-center gap-2 text-sm cursor-pointer">
+            <input type="checkbox" id="field-required" class="w-4 h-4">
+            <span>שדה חובה (*)</span>
+          </label>
+        </div>
+      </div>
+      <div id="field-options-wrapper" class="hidden">
+        <label class="block text-sm font-medium mb-1">אפשרויות בחירה (כל אפשרות בשורה חדשה)</label>
+        <textarea id="field-options" rows="4" class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">הסבר / טקסט עזר מתחת לשאלה (אופציונלי)</label>
+        <input type="text" id="field-help" class="w-full border rounded-lg px-3 py-2 text-sm">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeFieldModal()" class="px-4 py-2 text-sm text-slate-600">ביטול</button>
+        <button type="button" onclick="saveFieldFromModal()" class="bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium">אישור</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_EMAIL = "uribec3333@gmail.com";
+
+    const DEFAULT_FIELDS = [
+      { id: "sec_child", type: "header", label: "פרטי החוקר/ת (הילד/ה)", required: false },
+      { id: "child_first_name", type: "text", label: "שם פרטי של החוקר/ת", required: true },
+      { id: "child_last_name", type: "text", label: "שם המשפחה של הילד/ה", required: true },
+      { id: "child_id", type: "text", label: "מספר תעודת זהות של הילד/ה", required: true },
+      { id: "child_gender", type: "radio", label: "מגדר הילד/ה", required: true, options: ["בן", "בת", "אחר"] },
+      {
+        id: "rank",
+        type: "radio",
+        label: "דרגת ותק במעבדה",
+        required: true,
+        options: [
+          "חוקר צעיר: פעם ראשונה אצלנו במעבדה.",
+          "חוקר מתקדם: היה בחקירות קצרות בפסח/חנוכה/סוכות",
+          "חוקר בכיר: היה בכנס מעבדה גדול בקיץ"
+        ]
+      },
+      { id: "sec_edu", type: "header", label: "מסגרת חינוכית ובית ספר", required: false },
+      {
+        id: "edu_framework",
+        type: "select",
+        label: "מסגרת חינוכית",
+        required: true,
+        options: ["מרכז מחוננים / מצוינות", "תוכנית אמירים", "מסגרת מעודדת מצוינות מוכרת", "אורח/ת בהזמנת חבר/ה", "אחר"]
+      },
+      { id: "edu_framework_other", type: "text", label: "במידה וסימנת את האפשרות 'אחר' או 'מסגרת מעודדת מצוינות מוכרת' – יש לפרט ולפנות להנהלה לאישור השתתפות", required: false },
+      { id: "guest_inviter", type: "text", label: "במידה והוזמנתם כאורחים אנא רשמו את שמו המלא של הילד.ה שהזמינו אתכם לפעילות. אישור ההרשמה תקף לפעילות הנוכחית בלבד", required: false },
+      { id: "center_class", type: "select", label: "כיתת לימוד במרכז", required: true, options: ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ז'", "ח'", "ט'"] },
+      { id: "regular_school", type: "text", label: "שם בית הספר שבו בני/ביתי לומד/ת", required: true },
+      { id: "regular_class", type: "select", label: "כיתת הלימוד בבית הספר הרגיל", required: true, options: ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ז'", "ח'", "ט'"] },
+      { id: "city", type: "text", label: "בעיר", required: true },
+
+      { id: "sec_p1", type: "header", label: "פרטי הורה 1", required: false },
+      { id: "p1_first_name", type: "text", label: "שם הורה 1", required: true },
+      { id: "p1_last_name", type: "text", label: "שם משפחה (הורה 1)", required: true },
+      { id: "p1_email", type: "email", label: "אימייל (הורה 1)", required: true },
+      { id: "p1_phone", type: "tel", label: "טלפון (הורה 1)", required: true },
+      { id: "address", type: "text", label: "כתובת מגורים", required: true },
+
+      { id: "sec_p2", type: "header", label: "פרטי הורה 2 (אופציונלי)", required: false },
+      { id: "p2_first_name", type: "text", label: "שם הורה 2", required: false },
+      { id: "p2_last_name", type: "text", label: "שם משפחה (הורה 2)", required: false },
+      { id: "p2_email", type: "email", label: "אימייל (הורה 2)", required: false },
+      { id: "p2_phone", type: "tel", label: "טלפון (הורה 2)", required: false },
+
+      { id: "sec_pickup", type: "header", label: "איסוף בסיום היום ובקשות שיבוץ", required: false },
+      {
+        id: "pickup_auth",
+        type: "checkbox_group",
+        label: "בסיום יום הפעילות אני",
+        required: true,
+        options: [
+          "מאשר לילדי לצאת באופן עצמאי משטח האירוע",
+          "מאשר לילדי לצאת בליווי מבוגר בלבד (יש לאסוף את הילד באופן אישי מהשער)",
+          "מאשר לילדי לצאת באופן עצמאי בימים מסוימים בלבד",
+          "מאשר לילדי לצאת עם אח/ות"
+        ]
+      },
+      { id: "pickup_days", type: "text", label: "במידה וסימנת רק בימים מסוימים, יש למלא באילו ימים?", required: false },
+      {
+        id: "placement_requests",
+        type: "textarea",
+        label: "בקשות שיבוץ: ציינו שם מלא, כיתה, מסלול ומרכז לימודי של *ילדים רשומים*.",
+        help: "נוכל לכבד בקשות שיבוץ של חברים הלומדים בשכבות לימוד זהות/נושקות וללא פער גילאי.",
+        required: false
+      },
+
+      { id: "sec_health", type: "header", label: "הצהרת בריאות ותקנון (חובה)", required: false },
+      {
+        id: "health_declaration",
+        type: "radio",
+        label: "הצהרת בריאות – חוסר בהצהרה לאחר 24 שעות תגרור תזכורת כתובה במייל. במידה ולאחר מכן לא נקבל הצהרה מלאה, ההרשמה תבוטל אוטומטית.",
+        required: true,
+        options: [
+          "מילאתי בעבר הצהרת בריאות באמצעות מערכת הרשמה זו עבור ילדי ואין שינוי במצב הבריאותי",
+          "אני מתחייב למלא הצהרת בריאות מקיפה ומדויקת תוך 24 שעות מסיום הרשמתנו דרך אתר זה."
+        ]
+      },
+      {
+        id: "health_terms_extra",
+        type: "checkbox",
+        label: "חובה לאשר - תנאים נוספים להצהרת בריאות: אני מבין/ה שההצהרה כוללת ADHD גם במקרה של חרדה / חשש / התפרצויות / ויסות חושי או רגשי / קושי בתקשורת / על הספקטרום / קושי במצבים חברתיים או פעילויות / טיפול תרופתי / רגישות / אלרגיות.",
+        required: true
+      },
+      {
+        id: "insurance_terms",
+        type: "checkbox",
+        label: "חובה לאשר - תנאי לכיסוי ביטוחי: אני מבין/ה שמילוי הצהרה מקיפה הכוללת בנוסף לתחומים בריאותיים גם תחומים נוירולוגים חברתיים וריגשיים היא תנאי לכיסוי ביטוחי והשתתפות בפעילות.",
+        required: true
+      },
+      {
+        id: "sick_child_terms",
+        type: "checkbox",
+        label: "חובה לאשר - התחייבות לבריאות החוקרים: אני מתחייב/ת שלא לשלוח ילד חולה לפעילות.",
+        required: true
+      },
+      {
+        id: "friends_terms",
+        type: "checkbox",
+        label: "חובה לאשר - תנאים להרשמת חברים: אני מבין שבמידה ורשמתי חבר/ה שאינם לומדים במסגרת מתאימה ללא מילוי טופס רשימת המתנה וקבלת אישור לפני הרשמה או אח.ות שאינם בתווך הגילאים המתאים לפעילות הרשמתנו תבוטל בהתאם לתקנון.",
+        required: true
+      },
+      {
+        id: "email_info_terms",
+        type: "checkbox",
+        label: "חובה לאשר - קבלת מידע במייל: מספר ימים לפני תחילת הפעילות יישלח דוא״ל עם פרטים מלאים ועדכניים כמו מה להביא ודרכי התקשרות וקישור לווטסאפ.",
+        required: true
+      },
+      {
+        id: "mailing_list_terms",
+        type: "checkbox",
+        label: "אני מאשר לשלוח לי פרטים ומידע רלוונטי לפתיחת הפעילות שאליה נרשמתי כרגע ועל פעילויות נוספות בהמשך. שימו לב שבמידה ואין אישור דיוור המערכת אינה מכניסה אתכם לרשימת הנמענים לקבלת פרטים בפתיחת הפעילות.",
+        required: true
+      },
+      {
+        id: "future_updates",
+        type: "checkbox",
+        label: "אני מאשר.ת לקבל מידע על הפעילות שאליה נרשמתי כעת ועל פעילויות עתידיות",
+        required: false
+      }
+    ];
+
+    window.currentAuthMode = "login";
+    window.currentFields = DEFAULT_FIELDS.map(f => ({ ...f, options: f.options ? [...f.options] : undefined }));
+    window.generalSettings = {
+      title: "טופס הרשמה לפעילות UBV",
+      desc: "אנא מלאו את כל שדות החובה המסומנים בכוכבית (*)",
+      paymentUrl: ""
+    };
+    window.allRegistrations = [];
+    window.isAdminUser = false;
+    window.cloudBridge = null;
+
+    function showAuthAlert(msg, kind) {
+      const alertBox = document.getElementById("auth-alert");
+      const styles = {
+        error: "mb-4 p-3 rounded-lg text-sm bg-red-50 text-red-700 border border-red-200",
+        warn: "mb-4 p-3 rounded-lg text-sm bg-amber-50 text-amber-800 border border-amber-200",
+        ok: "mb-4 p-3 rounded-lg text-sm bg-emerald-50 text-emerald-800 border border-emerald-200"
+      };
+      alertBox.innerText = msg;
+      alertBox.className = styles[kind] || styles.error;
+      alertBox.classList.remove("hidden");
+    }
+
+    window.switchAuthMode = function(mode) {
+      window.currentAuthMode = mode;
+      const isReg = mode === "register";
+      document.getElementById("auth-alert").classList.add("hidden");
+      document.getElementById("auth-title").innerText = isReg ? "יצירת חשבון חדש" : "התחברות למערכת הרישום";
+      document.getElementById("auth-subtitle").innerText = isReg ? "הזינו מייל וצרו סיסמה (ניתן לחולל סיסמה רנדומלית)" : "היכנסו עם המייל והסיסמה שלכם";
+      document.getElementById("auth-submit-btn").innerText = isReg ? "הרשמה וכניסה לטופס" : "התחברות";
+      document.getElementById("btn-gen-pass").classList.toggle("hidden", !isReg);
+      document.getElementById("random-pass-hint").classList.toggle("hidden", !isReg);
+      const toggleBtn = document.getElementById("toggle-auth-mode");
+      toggleBtn.innerText = isReg ? "כבר יש לכם חשבון? להתחברות לחצו כאן" : "אין לכם חשבון עדיין? להרשמה מהירה לחצו כאן";
+      toggleBtn.onclick = function() { window.switchAuthMode(isReg ? "login" : "register"); };
+      if (isReg && !document.getElementById("auth-password").value) window.generateRandomPassword();
+    };
+
+    window.generateRandomPassword = function() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#";
+      let pass = "";
+      for (let i = 0; i < 10; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+      document.getElementById("auth-password").value = pass;
+    };
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const pass = document.getElementById("auth-password").value;
+      document.getElementById("auth-alert").classList.add("hidden");
+      if (!window.cloudBridge) {
+        showAuthAlert("חיבור הענן עדיין נטען. נסו שוב בעוד שנייה.", "warn");
+        return;
+      }
+      try {
+        if (window.currentAuthMode === "register") {
+          await window.cloudBridge.register(email, pass);
+        } else {
+          await window.cloudBridge.login(email, pass);
+        }
+      } catch (err) {
+        showAuthAlert("שגיאה: " + (err.message || err.code), "error");
+      }
+    };
+
+    window.handleResetPassword = async function() {
+      const email = document.getElementById("auth-email").value.trim();
+      if (!email) {
+        showAuthAlert("אנא הזינו קודם את כתובת האימייל בשדה למעלה ולחצו שוב על איפוס סיסמה.", "warn");
+        return;
+      }
+      if (!window.cloudBridge) {
+        showAuthAlert("חיבור הענן עדיין נטען. נסו שוב בעוד שנייה.", "warn");
+        return;
+      }
+      try {
+        await window.cloudBridge.resetPassword(email);
+        showAuthAlert("נשלח אליכם מייל לאיפוס סיסמה! בדקו גם בתיקיית הספאם.", "ok");
+      } catch (err) {
+        showAuthAlert("לא ניתן לשלוח מייל איפוס: " + (err.message || err.code), "error");
+      }
+    };
+
+    window.handleLogout = function() {
+      if (window.cloudBridge) window.cloudBridge.logout();
+    };
+
+    window.renderDynamicForm = function() {
+      const container = document.getElementById("dynamic-fields-container");
+      container.innerHTML = "";
+      window.currentFields.forEach(function(field) {
+        if (field.type === "header") {
+          container.innerHTML += '<h3 class="text-lg font-bold text-indigo-900 bg-indigo-50 px-4 py-2 rounded-lg mt-6">' + field.label + '</h3>';
+          return;
+        }
+        const reqMark = field.required ? '<span class="text-red-600">*</span>' : "";
+        const reqAttr = field.required ? "required" : "";
+        const helpHtml = field.help ? '<p class="text-xs text-slate-500 mt-1">' + field.help + '</p>' : "";
+        let inputHtml = "";
+
+        if (["text", "email", "tel"].includes(field.type)) {
+          inputHtml = '<input type="' + field.type + '" name="' + field.id + '" ' + reqAttr + ' class="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-indigo-500 outline-none">';
+        } else if (field.type === "textarea") {
+          inputHtml = '<textarea name="' + field.id + '" rows="3" ' + reqAttr + ' class="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>';
+        } else if (field.type === "select") {
+          const opts = (field.options || []).map(function(o) { return '<option value="' + o + '">' + o + '</option>'; }).join("");
+          inputHtml = '<select name="' + field.id + '" ' + reqAttr + ' class="w-full border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus:ring-2 focus:ring-indigo-500 outline-none"><option value="">-- בחרו אפשרות --</option>' + opts + '</select>';
+        } else if (field.type === "radio") {
+          inputHtml = '<div class="space-y-2 mt-2">' + (field.options || []).map(function(o, i) {
+            return '<label class="flex items-start gap-2.5 p-2.5 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"><input type="radio" name="' + field.id + '" value="' + o + '" ' + (i === 0 && field.required ? "required" : "") + ' class="mt-1 w-4 h-4 text-indigo-600"><span class="text-sm">' + o + '</span></label>';
+          }).join("") + '</div>';
+        } else if (field.type === "checkbox_group") {
+          inputHtml = '<div class="space-y-2 mt-2">' + (field.options || []).map(function(o) {
+            return '<label class="flex items-start gap-2.5 p-2.5 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"><input type="checkbox" name="' + field.id + '" value="' + o + '" class="mt-1 w-4 h-4 text-indigo-600"><span class="text-sm">' + o + '</span></label>';
+          }).join("") + '</div>';
+        } else if (field.type === "checkbox") {
+          inputHtml = '<label class="flex items-start gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer"><input type="checkbox" name="' + field.id + '" value="אושר" ' + reqAttr + ' class="mt-1 w-5 h-5 text-indigo-600 shrink-0"><span class="text-sm leading-relaxed">' + field.label + ' ' + reqMark + '</span></label>';
+          container.innerHTML += '<div>' + inputHtml + helpHtml + '</div>';
+          return;
+        }
+
+        container.innerHTML += '<div><label class="block text-sm font-semibold text-slate-800 mb-1.5">' + field.label + ' ' + reqMark + '</label>' + inputHtml + helpHtml + '</div>';
+      });
+    };
+
+    window.submitRegistration = async function(e) {
+      e.preventDefault();
+      if (!window.cloudBridge) return alert("חיבור הענן עדיין נטען.");
+      const btn = document.getElementById("submit-reg-btn");
+      btn.disabled = true;
+      btn.innerText = "שומר נתונים...";
+      const formData = new FormData(e.target);
+      const answers = {};
+      window.currentFields.forEach(function(f) {
+        if (f.type === "header") return;
+        answers[f.id] = f.type === "checkbox_group" ? formData.getAll(f.id).join(" | ") : (formData.get(f.id) || "");
+      });
+      try {
+        await window.cloudBridge.saveRegistration(answers);
+        document.getElementById("form-section").classList.add("hidden-section");
